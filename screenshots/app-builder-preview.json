@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Gehenna",
+      "hasCanvas": false,
+      "bodyTextLen": 1352,
+      "bodyTextHash": "9ba4b41651b02b91a405a972e4b91ba1aee56b4690112c19549ff4564cb58b3c",
+      "bodyTextPrefix": "—:— 73 THE SCALE IS LISTENING Widget on page 1, slot 1 HOROLOGE ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Gehenna",
+      "hasCanvas": false,
+      "bodyTextLen": 1352,
+      "bodyTextHash": "9ba4b41651b02b91a405a972e4b91ba1aee56b4690112c19549ff4564cb58b3c",
+      "bodyTextPrefix": "—:— 73 THE SCALE IS LISTENING Widget on page 1, slot 1 HOROLOGE ",
+      "horizontalOverflow": false,
+      "consoleErrors": [
+        "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <MatchImpl routeId=\"/\">\n      <MatchView router={{...}} match={{id:\"//\",ssr:true, ...}}>\n        <CatchBoundary getResetKey={function getResetKey} errorComponent={function AppErrorComponent} ...>\n          <MatchInnerImpl match={{id:\"//\",ssr:true, ...}}>\n            <Lazy>\n              <Home>\n                <Launcher>\n                  <div className=\"stage\">\n                    <main className=\"device\" data-accent=\"ember\" aria-label=\"Gehenna la...\">\n                      <img>\n                      <div>\n                      <div>\n                      <div className=\"relative z...\">\n                        <button>\n                        <div>\n                        <div>\n                        <div className=\"absolute i...\">\n                          <div className=\"px-4 pt-[m...\">\n                            <div>\n                            <div className=\"flex items...\">\n                              <Search>\n                              <input\n                                value=\"\"\n                                onChange={function onChange}\n                                placeholder=\"Seek a sigil\"\n                                aria-label=\"Seek a sigil\"\n                                className=\"h-11 w-full bg-transparent text-sm text-bone outline-none placeholder:text-ash\"\n-                               style={{caret-color:\"transparent\"}}\n                              >\n                            ...\n                          ...\n                    ...\n"
+      ],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
