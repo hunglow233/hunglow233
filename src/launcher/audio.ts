@@ -1,50 +1,59 @@
 type Live = {
   ctx: AudioContext;
-  osc: OscillatorNode;
-  osc2: OscillatorNode;
+  oscs: OscillatorNode[];
   stop: () => void;
 };
 
 let live: Live | null = null;
 
+function partial(ctx: AudioContext, type: OscillatorType, hz: number, into: AudioNode) {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = hz;
+  osc.connect(into);
+  return osc;
+}
+
 export function startDrone(hz: number) {
   stopDrone();
   const ctx = new AudioContext();
-  const osc = ctx.createOscillator();
-  const osc2 = ctx.createOscillator();
+  const low = ctx.createGain();
+  const high = ctx.createGain();
   const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.value = hz;
-  osc2.type = "triangle";
-  osc2.frequency.value = hz * 1.5;
+  low.gain.value = 0.12;
+  high.gain.value = 0.32;
   filter.type = "lowpass";
-  filter.frequency.value = 220;
-  gain.gain.value = 0.03;
-  osc.connect(filter);
-  osc2.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  void ctx.resume();
-  osc.start();
-  osc2.start();
+  filter.frequency.value = 980;
+  low.connect(filter);
+  high.connect(filter);
+  filter.connect(ctx.destination);
+
+  const oscs = [
+    partial(ctx, "sine", hz, low),
+    partial(ctx, "triangle", hz * 1.5, low),
+    partial(ctx, "sine", hz * 2, high),
+    partial(ctx, "triangle", hz * 3, high),
+  ];
+
   let stopped = false;
-  live = {
-    ctx,
-    osc,
-    osc2,
-    stop() {
-      if (stopped) return;
-      stopped = true;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    for (const osc of oscs) {
       try {
         osc.stop();
-        osc2.stop();
       } catch {
-        /* already stopped */
+        /* not started yet */
       }
-      void ctx.close();
-    },
+    }
+    void ctx.close();
   };
+
+  live = { ctx, oscs, stop };
+  void ctx.resume().then(() => {
+    if (stopped) return;
+    for (const osc of oscs) osc.start();
+  });
 }
 
 export function setDroneHz(hz: number) {
@@ -53,8 +62,8 @@ export function setDroneHz(hz: number) {
     return;
   }
   const now = live.ctx.currentTime;
-  live.osc.frequency.setTargetAtTime(hz, now, 0.05);
-  live.osc2.frequency.setTargetAtTime(hz * 1.5, now, 0.05);
+  const ratios = [1, 1.5, 2, 3];
+  live.oscs.forEach((osc, i) => osc.frequency.setTargetAtTime(hz * ratios[i]!, now, 0.05));
 }
 
 export function stopDrone() {

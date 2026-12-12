@@ -373,6 +373,7 @@ export function Launcher() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Seek a sigil"
                   aria-label="Seek a sigil"
+                  suppressHydrationWarning
                   className="h-11 w-full bg-transparent text-sm text-bone outline-none placeholder:text-ash"
                 />
                 {query ? (

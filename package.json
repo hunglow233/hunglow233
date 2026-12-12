@@ -1,5 +1,6 @@
 {
-  "name": "app-builder-workspace",
+  "name": "gehenna",
+  "description": "A hell-themed browser launcher. Not an Android package.",
   "private": true,
   "sideEffects": false,
   "type": "module",

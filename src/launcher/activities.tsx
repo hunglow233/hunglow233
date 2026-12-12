@@ -384,7 +384,10 @@ function Choir({ onClose }: { onClose: () => void }) {
           <div className="w-full max-w-xs text-center">
             <Plate appId="choir" scale="lg" />
             <h2 className="mt-4 font-display text-2xl text-balance text-bone">{track.title}</h2>
-            <p className="mt-1 text-sm text-ash">{chorus ? track.artist : "Chorus is veiled in settings"}</p>
+            <p className="mt-1 text-sm text-ember">{track.artist}</p>
+            <p className="mt-3 text-sm text-pretty text-ash">
+              {chorus ? "If you recognize the next note, stop." : "The hymn is shut. The static is still there."}
+            </p>
           </div>
         </div>
         <input
@@ -404,7 +407,7 @@ function Choir({ onClose }: { onClose: () => void }) {
           <button
             aria-label={playing ? "Pause" : "Play"}
             onClick={() => toggleChoir()}
-            className="grid size-16 place-items-center rounded-full bg-bone text-ink transition-transform duration-150 active:scale-[0.96]"
+            className="grid size-16 place-items-center rounded-full border border-ember bg-ink text-bone transition-transform duration-150 active:scale-[0.96]"
           >
             {playing ? <Pause /> : <Play />}
           </button>

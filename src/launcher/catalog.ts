@@ -77,7 +77,7 @@ export type WidgetSpec = {
   name: string;
   blurb: string;
   w: 2 | 4;
-  h: 1 | 2 | 3;
+  h: 2 | 3 | 4;
   opens?: string;
 };
 
@@ -144,15 +144,15 @@ export const APPS: AppDef[] = [
 ];
 
 export const WIDGETS: WidgetSpec[] = [
-  { id: "strife", name: "The Weighing", blurb: "God and Satan, scored twice a day", w: 4, h: 3, opens: "strife" },
-  { id: "horologe", name: "Horologe", blurb: "Analog hour. The day burns down", w: 4, h: 2, opens: "horologe" },
-  { id: "firmament", name: "Firmament", blurb: "Weather of the pit, not the sky", w: 2, h: 2, opens: "atlas" },
-  { id: "pyre", name: "Pyre", blurb: "The charge left in the glass", w: 2, h: 2, opens: "vitae" },
-  { id: "pacts", name: "Pacts", blurb: "What is sworn for today", w: 4, h: 2, opens: "pacts" },
-  { id: "choir", name: "Choir", blurb: "The hymn currently in the air", w: 4, h: 2, opens: "choir" },
-  { id: "omen", name: "Omen", blurb: "Demon of this hour", w: 2, h: 2, opens: "horologe" },
-  { id: "rites", name: "Rites", blurb: "Torch, veil, tether, chorus", w: 2, h: 2, opens: "veil" },
-  { id: "tithe", name: "Tithe", blurb: "Cinders on the book", w: 2, h: 2, opens: "ledger" },
+  { id: "strife", name: "The Weighing", blurb: "Which world is heavier tonight", w: 4, h: 4, opens: "strife" },
+  { id: "horologe", name: "Horologe", blurb: "The siren has not started. Yet.", w: 4, h: 3, opens: "horologe" },
+  { id: "firmament", name: "Firmament", blurb: "How far you can still see", w: 2, h: 3, opens: "atlas" },
+  { id: "pyre", name: "Pyre", blurb: "When this dies, so does the radio", w: 2, h: 3, opens: "vitae" },
+  { id: "pacts", name: "Pacts", blurb: "Hours you already promised to keep", w: 4, h: 3, opens: "pacts" },
+  { id: "choir", name: "Choir", blurb: "A hymn under the static. Do not hum along.", w: 4, h: 3, opens: "choir" },
+  { id: "omen", name: "Omen", blurb: "Whatever is keeping this hour", w: 2, h: 3, opens: "horologe" },
+  { id: "rites", name: "Rites", blurb: "Torch, veil, tether, chorus", w: 2, h: 3, opens: "veil" },
+  { id: "tithe", name: "Tithe", blurb: "Cinders on the book", w: 2, h: 3, opens: "ledger" },
 ];
 
 export const SIN_COPY: Record<string, { patron: string; dominion: string; rite: string }> = {
@@ -194,26 +194,26 @@ export const SIN_COPY: Record<string, { patron: string; dominion: string; rite: 
 };
 
 export const OMENS: { name: string; dominion: string; line: string }[] = [
-  { name: "Asmodeus", dominion: "Storm", line: "The wind has your name and will not set it down." },
-  { name: "Belphegor", dominion: "Sloth", line: "The gate is open. Sitting is also an answer." },
-  { name: "Mammon", dominion: "Coin", line: "Count something. He is already counting you." },
-  { name: "Leviathan", dominion: "Deep", line: "A light that isn't yours is still a light." },
-  { name: "Lilith", dominion: "Threshold", line: "She left the latch up. That was not kindness." },
-  { name: "Beelzebub", dominion: "Swarm", line: "The table is set again. You know how this ends." },
-  { name: "Samael", dominion: "Venom", line: "A small dose, taken on time, still counts." },
-  { name: "Azazel", dominion: "Scapegoat", line: "Someone has to carry it. It does not have to be you. It will be." },
-  { name: "Abaddon", dominion: "Pit", line: "The floor has opinions. Stand where it is still floor." },
-  { name: "Baphomet", dominion: "Balance", line: "Both horns are honest. The scale is not a friend." },
-  { name: "Astaroth", dominion: "Reveal", line: "What you hid is already in the choir's book." },
-  { name: "Belial", dominion: "Without a master", line: "No one is coming to forbid this. Decide anyway." },
+  { name: "Asmodeus", dominion: "In the fog", line: "You heard steps. The fog did not move." },
+  { name: "Belphegor", dominion: "The stair", line: "Someone is sitting where the stair turns. They have your posture." },
+  { name: "Mammon", dominion: "The count", line: "Stop counting the windows. One of them counted back." },
+  { name: "Leviathan", dominion: "Below", line: "The puddle is deeper than the street." },
+  { name: "Lilith", dominion: "Behind you", line: "Do not turn. The radio is already loud." },
+  { name: "Beelzebub", dominion: "The walls", line: "The buzzing is not in the walls. It is in the quiet between." },
+  { name: "Samael", dominion: "Your mouth", line: "You tasted metal and you have not bitten anything." },
+  { name: "Azazel", dominion: "The coat", line: "That shape at the end of the block is wearing your coat." },
+  { name: "Abaddon", dominion: "The floor", line: "Do not step where the boards are clean. Clean means new." },
+  { name: "Baphomet", dominion: "The scale", line: "Both sides are honest. Neither side is safe." },
+  { name: "Astaroth", dominion: "The hymn", line: "If you know the next note, stop listening." },
+  { name: "Belial", dominion: "No one", line: "Nothing is coming to help. The fog knows that." },
 ];
 
 export const TRACKS = [
-  { id: "gate", title: "Gate Processional", artist: "The Lower Choir", hz: 55 },
-  { id: "ash", title: "Ash Canticle", artist: "Cinder Sisters", hz: 73 },
-  { id: "storm", title: "Storm of the Second", artist: "Unnamed", hz: 49 },
-  { id: "ice", title: "Still on the Ice", artist: "Ninth Quiet", hz: 41 },
-  { id: "debt", title: "Hymn for Unpaid Debts", artist: "Mammon's Clerk", hz: 65 },
+  { id: "gate", title: "She is in the static", artist: "102.6", hz: 55 },
+  { id: "ash", title: "Don't turn around", artist: "The west stair", hz: 73 },
+  { id: "storm", title: "Siren, not yet", artist: "The other town", hz: 49 },
+  { id: "ice", title: "Breathing that isn't yours", artist: "Under the grate", hz: 41 },
+  { id: "debt", title: "A child, farther off", artist: "The long hall", hz: 65 },
 ];
 
 export const CIRCLES: { n: string; name: string; line: string; air: string }[] = [
@@ -402,16 +402,17 @@ export function pactOn(date: Date, today: Date) {
 }
 
 export const FORECAST = {
-  place: "The pit",
-  condition: "Ashfall",
-  temp: 41,
-  line: "Cinder wind off the caldera. Not your sky.",
+  place: "Visibility",
+  condition: "Whiteout",
+  temp: 4,
+  line: "You cannot see the end of the block. It can see you.",
+  air: "No wind. Wet iron. The static gets louder when you stop.",
   hours: [
-    { h: "Now", t: 41 },
-    { h: "+1", t: 44 },
-    { h: "+2", t: 46 },
-    { h: "+3", t: 43 },
-    { h: "+4", t: 39 },
+    { h: "Now", t: 4 },
+    { h: "+1", t: 3 },
+    { h: "+2", t: 2 },
+    { h: "+3", t: 6 },
+    { h: "+4", t: 3 },
   ],
 };
 

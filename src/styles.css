@@ -126,11 +126,13 @@
 }
 
 .panel {
-  background: color-mix(in oklab, var(--color-ink) 74%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-bone) 14%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-ember) 10%, transparent), transparent 42%),
+    color-mix(in oklab, var(--color-ink) 86%, black);
+  border: 1px solid color-mix(in oklab, var(--color-ember) 28%, transparent);
   border-radius: var(--radius-panel);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-bone) 8%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.35);
 }
 
 .home-grid {
@@ -163,9 +165,8 @@
 }
 
 .plate svg {
-  width: 54%;
-  height: 54%;
-  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.55));
+  width: 62%;
+  height: 62%;
 }
 
 .plate-sm { width: 2.55rem; height: 2.55rem; }
@@ -174,29 +175,22 @@
 
 .plate-seal {
   border-radius: 999px;
-  color: var(--color-gold);
+  color: var(--color-bone);
   background:
-    radial-gradient(circle at 32% 28%, color-mix(in oklab, var(--color-gold) 26%, var(--color-ink)), transparent 42%),
-    radial-gradient(circle at 50% 62%, #2a1612 0%, #100807 70%);
+    radial-gradient(circle at 50% 42%, #3a221c 0%, #140c0a 68%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--color-gold) 88%, white),
-    inset 0 0 0 3px #140c0a,
-    inset 0 0 0 4.5px color-mix(in oklab, var(--color-gold) 58%, transparent),
-    0 8px 14px rgb(0 0 0 / 0.45);
+    inset 0 0 0 1px color-mix(in oklab, var(--color-ember) 55%, black),
+    inset 0 0 0 4px #100807,
+    inset 0 0 12px rgb(0 0 0 / 0.65),
+    0 8px 14px rgb(0 0 0 / 0.5);
 }
 
 .plate-seal::after {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset: 3px;
   border-radius: inherit;
-  background: repeating-conic-gradient(
-    from 0deg,
-    color-mix(in oklab, var(--color-gold) 82%, transparent) 0 5deg,
-    transparent 5deg 30deg
-  );
-  mask: radial-gradient(circle, transparent 64%, #000 67% 80%, transparent 83%);
-  -webkit-mask: radial-gradient(circle, transparent 64%, #000 67% 80%, transparent 83%);
+  border: 1px dashed color-mix(in oklab, var(--color-ember) 55%, transparent);
   pointer-events: none;
 }
 
@@ -237,22 +231,22 @@
   border-radius: 1.05rem;
   color: var(--color-bone);
   background:
-    radial-gradient(circle at 50% 16%, color-mix(in oklab, var(--color-gold) 55%, var(--color-ember)), transparent 34%),
-    radial-gradient(circle at 50% 78%, color-mix(in oklab, var(--color-ember) 75%, black), #140806 64%);
+    radial-gradient(circle at 50% 80%, color-mix(in oklab, var(--color-ember) 55%, black), transparent 46%),
+    #120806;
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-ember) 82%, transparent),
-    0 0 14px color-mix(in oklab, var(--color-ember) 32%, transparent),
-    0 10px 16px rgb(0 0 0 / 0.45);
+    0 0 0 1px color-mix(in oklab, var(--color-ember) 70%, black),
+    inset 0 10px 16px rgb(0 0 0 / 0.55);
 }
 
 .plate-relic {
-  border-radius: 0.45rem;
-  color: var(--color-ink);
-  background: linear-gradient(180deg, #f7f1e6, #e4d3b4);
+  border-radius: 0.35rem;
+  color: #1a100c;
+  background:
+    linear-gradient(160deg, #d7c7ae, #b7a088 70%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--color-gold) 72%, transparent),
-    inset 0 1px 0 white,
-    0 8px 14px rgb(0 0 0 / 0.28);
+    inset 0 0 0 1px color-mix(in oklab, var(--color-ember) 45%, transparent),
+    inset 8px -10px 12px rgb(90 30 16 / 0.28),
+    0 8px 14px rgb(0 0 0 / 0.35);
 }
 
 .plate-relic::before {
@@ -343,8 +337,42 @@
   }
 }
 
+.radio {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 2.1rem;
+  height: 2.4rem;
+  flex: none;
+}
+
+.radio i {
+  display: block;
+  width: 3px;
+  height: 28%;
+  background: var(--color-ash);
+  transform-origin: bottom;
+}
+
+.radio i:nth-child(odd) { height: 55%; }
+.radio i:nth-child(3n) { height: 80%; }
+
+.radio-live i {
+  background: var(--color-ember);
+  animation: radio-jag 0.18s steps(2) infinite;
+}
+
+.radio-live i:nth-child(2) { animation-duration: 0.13s; }
+.radio-live i:nth-child(4) { animation-duration: 0.27s; }
+.radio-live i:nth-child(6) { animation-duration: 0.11s; }
+
+@keyframes radio-jag {
+  50% { transform: scaleY(0.2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fuse-flame {
+  .fuse-flame,
+  .radio-live i {
     animation: none;
   }
 }

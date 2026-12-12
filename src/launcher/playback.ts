@@ -17,7 +17,7 @@ export function toggleChoir() {
     pauseChoir();
     return;
   }
-  if (!s.chorus) return;
+  if (!s.chorus) s.setChorus(true);
   startDrone(trackHz(s.trackId));
   s.setPlaying(true);
 }
@@ -25,11 +25,7 @@ export function toggleChoir() {
 export function playTrack(id: string) {
   const s = useLauncher.getState();
   s.setTrack(id);
-  if (!s.chorus) {
-    s.setPlaying(false);
-    stopDrone();
-    return;
-  }
+  if (!s.chorus) s.setChorus(true);
   if (s.playing) setDroneHz(trackHz(id));
   else startDrone(trackHz(id));
   s.setPlaying(true);

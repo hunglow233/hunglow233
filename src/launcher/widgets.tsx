@@ -3,6 +3,7 @@ import { Pause, Play, Wifi, WifiOff, Moon, Flame, Volume2, VolumeX, Flashlight }
 import { cn } from "@/lib/cn";
 import {
   FORECAST,
+  PACTS,
   TRACKS,
   burnedPercent,
   halfRemaining,
@@ -14,7 +15,7 @@ import {
 } from "@/launcher/catalog";
 import { useLauncher } from "@/launcher/store";
 import { pauseChoir, toggleChoir } from "@/launcher/playback";
-import { Plate, formatNum, useBattery, useHold, useNow } from "@/launcher/ui";
+import { formatNum, useBattery, useHold, useNow } from "@/launcher/ui";
 
 function clockLabel(now: Date | null) {
   if (!now) return "Analog clock";
@@ -173,7 +174,7 @@ export function WeighingFace({ spacious }: { spacious?: boolean }) {
         <div className="flex flex-col gap-2">
           <p className="text-sm text-pretty text-ash">{weigh.verdict}</p>
           <p className="text-xs text-ash">
-            Struck at {weigh.struck.toLowerCase()}. Next weighing at {weigh.holds} · {left}. The figure does not move between.
+            Struck at {weigh.struck.toLowerCase()}. Next weighing at {weigh.holds} · {left} left. The figure does not move between.
           </p>
           {weigh.hearths.map((hearth) => (
             <div key={hearth.id} className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-2">
@@ -199,7 +200,10 @@ export function WeighingFace({ spacious }: { spacious?: boolean }) {
               </div>
             ))}
           </div>
-          <p className="line-clamp-2 text-xs text-ash">{weigh.line}</p>
+          <p className="text-xs text-pretty text-ash">{weigh.line}</p>
+          <p className="text-xs text-ember">
+            {left} until {weigh.holds}. The pans do not move between weighings.
+          </p>
         </>
       )}
     </div>
@@ -207,38 +211,22 @@ export function WeighingFace({ spacious }: { spacious?: boolean }) {
 }
 
 function Battle({ god, tall }: { god: number; tall?: boolean }) {
-  const x = 62 + (god / 100) * 196;
+  const tilt = (50 - god) * 0.32;
   return (
     <svg viewBox="0 0 320 72" className={tall ? "h-28 w-full" : "h-11 w-full"} aria-hidden>
-      <line x1="28" y1="58" x2="292" y2="58" stroke="color-mix(in oklab, var(--color-bone) 25%, transparent)" strokeWidth="1" />
-      <g transform="translate(40 34)">
-        {Array.from({ length: 10 }, (_, i) => (
-          <line
-            key={i}
-            x1="0"
-            y1="-20"
-            x2="0"
-            y2="-26"
-            stroke="var(--color-gold)"
-            strokeWidth="1.4"
-            transform={`rotate(${i * 36})`}
-          />
-        ))}
-        <circle r="13" fill="var(--color-gold)" />
-        <circle r="5.5" fill="var(--color-bone)" />
-      </g>
-      <g transform="translate(280 36)">
-        <circle r="13" fill="#140806" stroke="var(--color-ember)" strokeWidth="1.4" />
-        <path d="M-7 -2 L-15 -18 L-2 -8 Z" fill="var(--color-ember)" />
-        <path d="M7 -2 L15 -18 L2 -8 Z" fill="var(--color-ember)" />
-        <circle cy="2" r="2.4" fill="var(--color-ember)" />
-      </g>
-      <g transform={`translate(${x} 46)`}>
-        <g className="fuse-flame">
-          <path d="M0 12 C 7 7 6 -4 0 -14 C -6 -4 -7 7 0 12" fill="var(--color-ember)" />
-          <path d="M0 7 C 3 4 2.4 -2 0 -7 C -2.4 -2 -3 4 0 7" fill="var(--color-gold)" />
+      <line x1="160" y1="14" x2="160" y2="58" stroke="color-mix(in oklab, var(--color-bone) 35%, transparent)" strokeWidth="1.2" />
+      <g transform={`rotate(${tilt} 160 22)`}>
+        <line x1="36" y1="22" x2="284" y2="22" stroke="var(--color-bone)" strokeWidth="1.6" />
+        <g transform="translate(48 22)">
+          <line x1="0" y1="0" x2="0" y2="16" stroke="var(--color-gold)" strokeWidth="1" />
+          <path d="M-16 16h32l-4 14h-24z" fill="color-mix(in oklab, var(--color-gold) 70%, var(--color-ink))" />
+        </g>
+        <g transform="translate(272 22)">
+          <line x1="0" y1="0" x2="0" y2="16" stroke="var(--color-ember)" strokeWidth="1" />
+          <path d="M-16 16h32l-6 16h-20z" fill="#2a100c" stroke="var(--color-ember)" strokeWidth="1" />
         </g>
       </g>
+      <circle cx="160" cy="22" r="3" fill="var(--color-ember)" />
     </svg>
   );
 }
@@ -286,41 +274,93 @@ export function WidgetFace({
 function Horologe() {
   const now = useNow(1000);
   const ash = burnedPercent(now);
+  const omen = now ? omenAt(now) : null;
   const date = now
     ? now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
     : "The hour is listening";
+  const time = now ? now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—:—";
+  const sec = now ? String(now.getSeconds()).padStart(2, "0") : "—";
+  const left = now ? untilMidnight(now) : "—";
   return (
-    <div className="flex h-full items-center gap-3 p-2.5">
-      <BurningClock className="size-20 shrink-0" />
-      <div className="min-w-0">
-        <p className="text-xs tracking-widest text-ash uppercase">Horologe</p>
-        <p className="font-display text-lg leading-tight text-bone">{date}</p>
-        <p className="mt-1 text-sm text-ember tabular-nums">{ash}% ash</p>
-        <p className="text-xs text-ash">The day is burning down</p>
+    <div className="flex h-full flex-col gap-2 p-3">
+      <div className="flex min-h-0 items-center gap-3">
+        <BurningClock className="size-[5.4rem] shrink-0" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xs tracking-widest text-ash uppercase">Horologe</p>
+            <p className="text-xs text-ember tabular-nums">{sec}s</p>
+          </div>
+          <p className="font-display text-3xl leading-none text-bone tabular-nums">{time}</p>
+          <p className="mt-1 text-xs text-ash">{date}</p>
+          <p className="text-xs text-ember">{now ? sirenLine(now) : "Listening"}</p>
+        </div>
       </div>
+      <div className="grid grid-cols-3 gap-2 border-t border-bone/10 pt-2">
+        <Readout k="Burned" v={`${ash}%`} />
+        <Readout k="Until dark" v={left} />
+        <Readout k="This hour" v={omen?.name ?? "—"} />
+      </div>
+      <p className="line-clamp-2 text-xs text-pretty text-ash">
+        {omen ? `${omen.dominion}. ${omen.line}` : "The radio is quiet. Do not trust that."}
+      </p>
+    </div>
+  );
+}
+
+function sirenLine(now: Date) {
+  const h = now.getHours();
+  if (h < 5) return "The siren prefers this hour";
+  if (h >= 17 && h < 21) return "This is when it usually starts";
+  return "The siren has not started";
+}
+
+function untilMidnight(now: Date) {
+  const end = new Date(now);
+  end.setHours(24, 0, 0, 0);
+  const mins = Math.max(0, Math.round((end.getTime() - now.getTime()) / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function Readout({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs tracking-widest text-ash uppercase">{k}</p>
+      <p className="truncate text-sm text-bone tabular-nums">{v}</p>
     </div>
   );
 }
 
 function Firmament() {
+  const peak = Math.max(...FORECAST.hours.map((h) => h.t), 1);
   return (
-    <div className="flex h-full flex-col justify-between p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-xs tracking-widest text-ash uppercase">{FORECAST.place}</p>
-          <p className="font-display text-xl leading-tight text-bone">{FORECAST.condition}</p>
+    <div className="flex h-full flex-col justify-between gap-1.5 p-3">
+      <div>
+        <p className="text-xs tracking-widest text-ash uppercase">{FORECAST.place}</p>
+        <div className="mt-1 flex items-end justify-between gap-2">
+          <p className="font-display text-xl leading-none text-bone">{FORECAST.condition}</p>
+          <p className="font-display text-3xl leading-none text-accent tabular-nums">
+            {FORECAST.temp}
+            <span className="text-base">m</span>
+          </p>
         </div>
-        <p className="font-display text-3xl leading-none text-accent tabular-nums">{FORECAST.temp}°</p>
       </div>
-      <p className="text-xs text-ash">{FORECAST.line}</p>
-      <div className="flex justify-between">
+      <div className="flex h-12 items-end justify-between gap-1">
         {FORECAST.hours.map((h) => (
-          <div key={h.h} className="text-center">
+          <div key={h.h} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            <div className="flex w-full flex-1 items-end">
+              <div
+                className="w-full rounded-sm bg-ember/80"
+                style={{ height: `${Math.max(12, (h.t / peak) * 100)}%` }}
+              />
+            </div>
             <p className="text-xs text-ash">{h.h}</p>
-            <p className="text-xs text-bone tabular-nums">{h.t}°</p>
           </div>
         ))}
       </div>
+      <p className="text-xs text-pretty text-ash">{FORECAST.line}</p>
+      <p className="text-xs text-ember">{FORECAST.air}</p>
     </div>
   );
 }
@@ -328,33 +368,48 @@ function Firmament() {
 function Pyre() {
   const bat = useBattery();
   const pct = Math.round(bat.level * 100);
+  const blocks = Math.round(pct / 10);
+  const band =
+    pct >= 80 ? "Signal holding" : pct >= 40 ? "Thinning. Stay on the lit side." : "Under a fifth. Leave the street.";
   return (
-    <div className="flex h-full flex-col justify-between p-3">
+    <div className="flex h-full flex-col justify-between gap-1.5 p-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs tracking-widest text-ash uppercase">Pyre</p>
+        <p className="text-xs tracking-widest text-ash uppercase">The radio</p>
         <Flame className="size-4 text-accent" />
       </div>
-      <p className="font-display text-3xl leading-none text-bone tabular-nums">{pct}%</p>
-      <p className="text-xs text-ash">{bat.charging ? "Drinking flame" : "Soul flame"}</p>
-      <div className="h-1.5 overflow-hidden rounded-full bg-bone/15">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+      <div>
+        <p className="font-display text-4xl leading-none text-bone tabular-nums">{pct}%</p>
+        <p className="mt-1 text-xs text-ember">{bat.charging ? "Drinking from the wall" : "Not drinking"}</p>
       </div>
+      <div className="flex gap-0.5">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className={cn("h-2 flex-1 rounded-sm", i < blocks ? "bg-ember" : "bg-bone/15")} />
+        ))}
+      </div>
+      <p className="text-xs text-bone">{band}</p>
+      <p className="text-xs text-ash">When this dies, you will not hear them.</p>
     </div>
   );
 }
 
 function PactsWidget() {
   const now = useNow();
-  const items = now ? pactOn(now, now) : [];
+  const today = now ? pactOn(now, now) : [];
+  const queue = [...PACTS].sort((a, b) => a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
   return (
-    <div className="flex h-full flex-col p-3.5">
-      <p className="text-xs tracking-widest text-ash uppercase">Sworn today</p>
-      <div className="mt-2 flex flex-1 flex-col justify-center gap-2">
-        {items.length === 0 ? <p className="text-sm text-bone">The day is unsworn.</p> : null}
-        {items.map((p) => (
-          <div key={p.id} className="flex items-baseline gap-3">
-            <span className="w-12 shrink-0 text-xs text-accent tabular-nums">{p.time}</span>
-            <span className="min-w-0 truncate text-sm text-bone">{p.title}</span>
+    <div className="flex h-full flex-col p-3">
+      <div className="flex items-baseline justify-between">
+        <p className="text-xs tracking-widest text-ash uppercase">Do not miss</p>
+        <p className="text-xs text-ember tabular-nums">{today.length} today</p>
+      </div>
+      <div className="mt-2 flex flex-1 flex-col gap-1.5">
+        {queue.slice(0, 4).map((p) => (
+          <div key={p.id} className="grid grid-cols-[4.2rem_1fr] gap-x-2">
+            <span className="text-xs text-accent tabular-nums">{p.dayOffset === 0 ? p.time : dayLabel(p.dayOffset)}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm text-bone">{p.title}</span>
+              <span className="block truncate text-xs text-ash">{p.where}</span>
+            </span>
           </div>
         ))}
       </div>
@@ -362,31 +417,55 @@ function PactsWidget() {
   );
 }
 
+function dayLabel(offset: number) {
+  if (offset === 1) return "Tomorrow";
+  return `+${offset}d`;
+}
+
 function ChoirWidget() {
   const trackId = useLauncher((s) => s.trackId);
   const playing = useLauncher((s) => s.playing);
   const progress = useLauncher((s) => s.progress);
   const chorus = useLauncher((s) => s.chorus);
-  const track = TRACKS.find((t) => t.id === trackId) ?? TRACKS[0]!;
+  const index = Math.max(0, TRACKS.findIndex((t) => t.id === trackId));
+  const track = TRACKS[index] ?? TRACKS[0]!;
+  const next = TRACKS[(index + 1) % TRACKS.length]!;
+  const live = playing && chorus;
   return (
-    <div className="flex h-full items-center gap-3 p-3.5">
-      <Plate appId="choir" scale="md" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-base text-bone">{track.title}</p>
-        <p className="truncate text-xs text-ash">{chorus ? track.artist : "Chorus is veiled"}</p>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-bone/15">
-          <div className="h-full bg-accent" style={{ width: `${Math.round(progress * 100)}%` }} />
+    <div className="flex h-full flex-col gap-2 p-3">
+      <div className="flex items-center gap-3">
+        <span className={cn("radio", live && "radio-live")} aria-hidden>
+          {Array.from({ length: 7 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs tracking-widest text-ash uppercase">{live ? "Receiving" : chorus ? "Dead air" : "Shut in"}</p>
+          <p className="truncate font-display text-lg leading-tight text-bone">{chorus ? track.title : "The hymn is shut in"}</p>
+          <p className="truncate text-xs text-ember">
+            {track.artist} · {track.hz} Hz
+          </p>
         </div>
+        <button
+          aria-label={playing ? "Pause" : "Play"}
+          data-no-drag
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => toggleChoir()}
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-ember/70 bg-ink text-bone transition-transform duration-150 active:scale-[0.96]"
+        >
+          {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
+        </button>
       </div>
-      <button
-        aria-label={playing ? "Pause" : "Play"}
-        data-no-drag
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => toggleChoir()}
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-bone text-ink transition-transform duration-150 active:scale-[0.96]"
-      >
-        {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
-      </button>
+      <div className="h-1 overflow-hidden rounded-full bg-bone/15">
+        <div className="h-full bg-ember" style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <p className="min-w-0 truncate text-ash">
+          Next · <span className="text-bone">{next.title}</span>
+        </p>
+        <p className="shrink-0 text-ember tabular-nums">{next.hz} Hz</p>
+      </div>
+      <p className="text-xs text-ash">{live ? "If you know the next note, stop." : "The static is still there. It is not empty."}</p>
     </div>
   );
 }
@@ -394,14 +473,19 @@ function ChoirWidget() {
 function OmenWidget() {
   const now = useNow();
   const omen = now ? omenAt(now) : null;
+  const next = now ? omenAt(new Date(now.getTime() + 60 * 60 * 1000)) : null;
   return (
-    <div className="flex h-full flex-col justify-between p-3">
-      <p className="text-xs tracking-widest text-ash uppercase">This hour</p>
+    <div className="flex h-full flex-col justify-between gap-2 p-3">
       <div>
-        <p className="font-display text-xl leading-tight text-bone">{omen?.name ?? "—"}</p>
-        <p className="text-xs text-accent">{omen?.dominion ?? ""}</p>
+        <p className="text-xs tracking-widest text-ash uppercase">Keeping this hour</p>
+        <p className="mt-1 font-display text-xl leading-tight text-bone">{omen?.name ?? "—"}</p>
+        <p className="text-xs text-ember">{omen?.dominion ?? ""}</p>
       </div>
-      <p className="text-xs text-ash">{omen?.line ?? "Listening."}</p>
+      <p className="text-xs text-pretty text-ash">{omen?.line ?? "The radio is quiet. Do not trust that."}</p>
+      <div className="border-t border-bone/10 pt-2">
+        <p className="text-xs tracking-widest text-ash uppercase">Next hour</p>
+        <p className="truncate text-sm text-bone">{next ? `${next.name} · ${next.dominion}` : "—"}</p>
+      </div>
     </div>
   );
 }
@@ -416,12 +500,13 @@ export function QuickRites({ tall }: { tall?: boolean }) {
   const setTether = useLauncher((s) => s.setTether);
   const setChorus = useLauncher((s) => s.setChorus);
   const tiles = [
-    { id: "torch", on: torch, label: "Torch", icon: Flashlight, toggle: () => setTorch(!torch) },
-    { id: "veil", on: veil, label: "Veil", icon: Moon, toggle: () => setVeil(!veil) },
+    { id: "torch", on: torch, label: "Torch", state: torch ? "Lit" : "Out", icon: Flashlight, toggle: () => setTorch(!torch) },
+    { id: "veil", on: veil, label: "Veil", state: veil ? "Down" : "Up", icon: Moon, toggle: () => setVeil(!veil) },
     {
       id: "tether",
       on: tether,
       label: "Tether",
+      state: tether ? "Held" : "Cut",
       icon: tether ? Wifi : WifiOff,
       toggle: () => setTether(!tether),
     },
@@ -429,6 +514,7 @@ export function QuickRites({ tall }: { tall?: boolean }) {
       id: "chorus",
       on: chorus,
       label: "Chorus",
+      state: chorus ? "Open" : "Shut",
       icon: chorus ? Volume2 : VolumeX,
       toggle: () => {
         if (chorus) pauseChoir();
@@ -437,26 +523,32 @@ export function QuickRites({ tall }: { tall?: boolean }) {
     },
   ];
   return (
-    <div className={cn("grid gap-1.5", tall ? "h-full grid-cols-2 p-2" : "grid-cols-4")}>
-      {tiles.map((t) => {
-        const Icon = t.icon;
-        return (
-          <button
-            key={t.id}
-            aria-pressed={t.on}
-            data-no-drag
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={t.toggle}
-            className={cn(
-              "flex flex-col items-start justify-between rounded-xl px-2 py-1.5 text-left transition-transform duration-150 active:scale-[0.96]",
-              t.on ? "bg-accent text-ink" : "bg-bone/10 text-bone",
-            )}
-          >
-            <Icon className="size-4" />
-            <span className="text-xs">{t.label}</span>
-          </button>
-        );
-      })}
+    <div className={cn("flex h-full flex-col", tall ? "gap-2 p-2" : "")}>
+      <div className={cn("grid gap-1.5", tall ? "min-h-0 flex-1 grid-cols-2" : "grid-cols-4")}>
+        {tiles.map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              aria-pressed={t.on}
+              data-no-drag
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={t.toggle}
+              className={cn(
+                "flex flex-col items-start justify-between rounded-xl px-2 py-1.5 text-left transition-transform duration-150 active:scale-[0.96]",
+                t.on ? "bg-accent text-ink" : "bg-bone/10 text-bone",
+              )}
+            >
+              <Icon className="size-4" />
+              <span>
+                <span className="block text-xs">{t.label}</span>
+                {tall ? <span className="block text-xs opacity-70">{t.state}</span> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {tall ? <p className="px-1 text-xs text-ash">Four switches. Chorus is the one that sings.</p> : null}
     </div>
   );
 }
@@ -464,14 +556,25 @@ export function QuickRites({ tall }: { tall?: boolean }) {
 function Tithe() {
   const cinders = useLauncher((s) => s.cinders);
   const ledger = useLauncher((s) => s.ledger);
-  const last = ledger[0];
   return (
-    <div className="flex h-full flex-col justify-between p-3">
-      <p className="text-xs tracking-widest text-ash uppercase">Cinders</p>
+    <div className="flex h-full flex-col gap-1.5 p-3">
+      <div className="flex items-baseline justify-between">
+        <p className="text-xs tracking-widest text-ash uppercase">What you owe</p>
+        <p className="text-xs text-ash">{ledger.length} lines</p>
+      </div>
       <p className="font-display text-3xl leading-none text-bone tabular-nums">{formatNum(cinders)}</p>
-      <p className="text-xs text-ash">
-        {last ? `${last.delta > 0 ? "+" : ""}${last.delta} · ${last.label}` : "The book is quiet"}
-      </p>
+      <div className="flex flex-1 flex-col justify-end gap-1">
+        {ledger.slice(0, 3).map((line) => (
+          <div key={line.id} className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 truncate text-xs text-ash">{line.label}</span>
+            <span className={cn("shrink-0 text-xs tabular-nums", line.delta < 0 ? "text-ember" : "text-bone")}>
+              {line.delta > 0 ? "+" : ""}
+              {line.delta}
+            </span>
+          </div>
+        ))}
+        {ledger.length === 0 ? <p className="text-xs text-ash">The book is quiet. That is not forgiveness.</p> : null}
+      </div>
     </div>
   );
 }
@@ -479,6 +582,6 @@ function Tithe() {
 export function widgetSpan(id: WidgetId) {
   const spec = widgetSpec(id);
   const cols = spec.w === 4 ? "col-span-4" : "col-span-2";
-  const rows = spec.h === 3 ? "row-span-3" : "row-span-2";
+  const rows = spec.h >= 4 ? "row-span-4" : spec.h === 3 ? "row-span-3" : "row-span-2";
   return `${cols} ${rows}`;
 }
